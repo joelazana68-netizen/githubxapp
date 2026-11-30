@@ -329,8 +329,8 @@ footer a{color:var(--gc)}
       </div>
       <div class="review" id="msgrBox">
         <b>Gusto ninyong makatanggap ng update sa Messenger?</b>
-        <p>Pindutin ang button, i-send ang mensahe, at ilagay ang Order ID <b id="msgrId"></b>. Makakausap ninyo agad ang shop doon.</p>
-        <button type="button" class="again" id="msgrCopy" style="display:block;width:100%;margin-top:10px">📋 Kopyahin ang Order ID</button>
+        <p>1) Pindutin ang "Kopyahin ang order details". 2) Pindutin ang "Mag-message sa Messenger". 3) I-paste at i-send ang kinopya ninyo. Nandoon ang Order ID <b id="msgrId"></b> at buong detalye ng order. Makakausap ninyo agad ang shop doon.</p>
+        <button type="button" class="again" id="msgrCopy" style="display:block;width:100%;margin-top:10px">📋 Kopyahin ang order details</button>
         <a class="again" id="msgrBtn" href="https://m.me/61594163184052" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:10px">💬 Mag-message sa Messenger</a>
       </div>
       <div class="review" id="codDone" hidden>
@@ -684,7 +684,19 @@ function showWelcome() {
 }
 $('welGo').onclick = () => { const go = !isClosed() && !(STOCK.limited && STOCK.soldOut); closeWel(); if (go) $('buyBar').click(); };
 $('welLook').onclick = closeWel;
-$('msgrCopy').onclick = async () => { const t = $('msgrId').textContent; try { await navigator.clipboard.writeText(t); toast('Nakopya ang Order ID: ' + t); } catch (e) { toast('Order ID: ' + t + ' (i-type o i-copy mo)'); } };
+// Ang kinokopya ng customer ay kapareho ng ipinapakita sa Dashboard card: Order ID, pangalan, CP, address, items, kilo, total, bayad
+function msgrText() {
+  if (!cur) return $('msgrId').textContent;
+  return ['Order ID: ' + cur.id, 'Pangalan: ' + cur.name, 'CP: ' + cur.cp, 'Address: ' + cur.address, 'Items: ' + cur.items, 'Kilo: ' + cur.kilo + ' kilo', 'Total: ' + peso(cur.total), 'Bayad: ' + (cur.pay === 'cod' ? 'Cash on Delivery (kolektahin ang ' + peso(cur.total) + ' pagdating ng order)' : 'GCash')].join('\n');
+}
+$('msgrCopy').onclick = async () => {
+  const t = msgrText();
+  try { await navigator.clipboard.writeText(t); toast('Nakopya ang order details. I-paste sa Messenger chat.'); }
+  catch (e) {
+    try { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (!ok) throw 0; toast('Nakopya ang order details. I-paste sa Messenger chat.'); }
+    catch (e2) { toast('Hindi nakopya. Isulat ang Order ID: ' + $('msgrId').textContent); }
+  }
+};
 $('welTrk').onclick = closeWel;
 $('wel').addEventListener('click', e => { if (e.target === $('wel')) closeWel(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('wel').hidden) closeWel(); });
@@ -715,7 +727,7 @@ $('form').addEventListener('submit', async ev => {
   try {
     const r = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })).json();
     if (!r.ok) { if (r.stock) { STOCK = r.stock; applyStock(); } throw new Error(r.error); }
-    cur = { id: r.id, name: d.pangalan, cp: d.cp, email: d.email, address: d.address, kilo: cart.reduce((a, l) => a + lineKilo(l), 0), items: cart.map(l => l.pkg ? ((PK(l.pkg) || {}).name || 'Package') + ' (' + ((PK(l.pkg) || {}).contents || '') + ') x ' + l.qty : (l.name || 'Mushroom') + ' x ' + l.kilo + ' kilo').join(', '), total: r.total }; mailOpened = false; $('review').hidden = true; const isCod = PAY === 'cod'; $('sendBox').hidden = isCod; $('sumPay').style.display = isCod ? 'none' : ''; $('codDone').hidden = !isCod; $('codAmt').textContent = peso(r.total); $('sumTL').textContent = isCod ? 'Babayaran pagdating ng order' : 'Ito ang babayaran ninyo';
+    cur = { id: r.id, name: d.pangalan, cp: d.cp, email: d.email, address: d.address, kilo: cart.reduce((a, l) => a + lineKilo(l), 0), items: cart.map(l => l.pkg ? ((PK(l.pkg) || {}).name || 'Package') + ' (' + ((PK(l.pkg) || {}).contents || '') + ') x ' + l.qty : (l.name || 'Mushroom') + ' x ' + l.kilo + ' kilo').join(', '), total: r.total, pay: d.payment }; mailOpened = false; $('review').hidden = true; const isCod = PAY === 'cod'; $('sendBox').hidden = isCod; $('sumPay').style.display = isCod ? 'none' : ''; $('codDone').hidden = !isCod; $('codAmt').textContent = peso(r.total); $('sumTL').textContent = isCod ? 'Babayaran pagdating ng order' : 'Ito ang babayaran ninyo';
     fillSummary(cart.map(l => ({ ...l })), d, r.total); cart = []; renderCart();
     $('oid').textContent = r.id; $('msgrId').textContent = r.id; $('msgrBtn').href = 'https://m.me/61594163184052?ref=' + encodeURIComponent(r.id); $('tid').value = r.id; $('tcp').value = d.cp; $('oGrid').classList.add('show-done');
     $('panel').scrollTop = 0;
