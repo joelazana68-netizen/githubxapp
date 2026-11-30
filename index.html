@@ -133,7 +133,7 @@ footer{padding:24px 16px;text-align:center;color:var(--mute);font-size:.88rem}
 .welul{list-style:none;margin:14px 0 0;padding:0;text-align:left;display:grid;gap:9px;font-size:.93rem;color:#333}
 .welul li{display:flex;gap:9px;align-items:flex-start;line-height:1.4}.welul li:before{content:"✓";color:var(--ok);font-weight:700;flex:none}
 .welul b{color:var(--o);font-weight:700}
-.welstk{background:var(--soft);border:1px solid #cfe5d8;color:var(--g);border-radius:8px;padding:8px 10px;font-size:.9rem;margin-top:12px}
+.welstk{background:var(--soft);border:1px solid #cfe5d8;border-left:6px solid var(--g);color:var(--g);border-radius:8px;padding:10px 12px;font-size:.92rem;margin-top:14px;text-align:left;line-height:1.35}.welstk.low{background:#fff7e6;border-color:#d97706;color:#9a5300}.welstk .wn{display:block;font-size:1.7rem;font-weight:800;line-height:1.15}.welstk .ws{display:block;color:#4a4a4a;font-size:.82rem;margin-top:2px}
 .welstk[hidden]{display:none}
 .welbtns{display:grid;gap:8px;margin-top:18px}.welbtns .go,.welbtns .again{width:100%;text-decoration:none;display:block;text-align:center}
 .pmo{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:8px;cursor:pointer;font-weight:400;background:#fff}
@@ -201,8 +201,8 @@ footer a{color:var(--gc)}
     <div class="welchip" id="welC" hidden></div>
     <h2 id="welT"></h2>
     <p id="welP"></p>
-    <ul class="welul" id="welU" hidden></ul>
     <div class="welstk" id="welS" hidden></div>
+    <ul class="welul" id="welU" hidden></ul>
     <div class="welbtns"><button type="button" class="go" id="welGo">Sige po</button><a class="again" id="welTrk" href="#track" hidden>Subaybayan ang order</a><button type="button" class="again" id="welLook" hidden>Tumingin muna</button></div>
   </div>
 </div>
@@ -694,7 +694,12 @@ function showWelcome() {
     li(STOCK.cod === false ? 'GCash ang bayad, may update hanggang sa delivery' : 'GCash o Cash on Delivery, kayo ang pipili. May update hanggang sa delivery');
     li('Si Sir Joel mismo ang sasagot sa tanong ninyo');
     ul.hidden = false;
-    if (STOCK.limited) { s.textContent = '🍄 Limitado ngayong araw: ' + kl(STOCK.left) + ' na lang ang available. Unahan po!'; s.hidden = false; } else s.hidden = true;
+    if (STOCK.limited) {
+      const low = STOCK.left <= 2 || (STOCK.harvest > 0 && STOCK.left / STOCK.harvest <= .25), mkS = (c, t) => { const x = document.createElement('span'); x.className = c; x.textContent = t; return x; };
+      s.textContent = ''; s.className = 'welstk' + (low ? ' low' : '');
+      s.append(mkS('', '🍄 Available na Oyster Mushroom ngayong araw:'), mkS('wn', kl(STOCK.left)), mkS('ws', 'Mula sa ' + kl(STOCK.harvest) + ' na bagong harvest' + (low ? ' · Konti na lang, unahan po!' : '. Unahan po, kapag naubos ay sold out na.')));
+      s.hidden = false;
+    } else s.hidden = true;
   }
   $('welGo').textContent = bad ? 'Sige po' : 'Mag-order na';
   $('welTrk').hidden = !shut; $('welLook').hidden = bad;
