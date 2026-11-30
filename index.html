@@ -220,8 +220,8 @@ footer a{color:var(--gc)}
 <div class="blk trust"><h2>Kausapin ang may-ari</h2><p>Si Sir Joel mismo ang sasagot. Totoong tao, totoong tindahan.</p>
   <div class="cbtns">
     <a class="cbtn" href="tel:09090594199"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span><b>Tawagan o i-text</b><small>0909 059 4199</small></span></a>
-    <a class="cbtn" href="https://m.me/KaAEWPH" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span><b>Messenger</b><small>Mag-message sa page namin</small></span></a>
-    <a class="cbtn fb" href="https://www.facebook.com/KaAEWPH" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.700 4.500-4.700 1.300 0 2.700.2 2.700.2v3h-1.500c-1.500 0-2 .9-2 1.900V12h3.400l-.5 3.500h-2.900v8.400A12 12 0 0 0 24 12z"/></svg><span><b>Facebook Page</b><small>facebook.com/KaAEWPH</small></span></a>
+    <a class="cbtn" href="https://m.me/61594163184052" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span><b>Messenger</b><small>Mag-message sa page namin</small></span></a>
+    <a class="cbtn fb" href="https://www.facebook.com/profile.php?id=61594163184052" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.700 4.500-4.700 1.300 0 2.700.2 2.700.2v3h-1.500c-1.500 0-2 .9-2 1.900V12h3.400l-.5 3.500h-2.900v8.400A12 12 0 0 0 24 12z"/></svg><span><b>Facebook Page</b><small>Bisitahin ang Facebook Page namin</small></span></a>
   </div></div>
 <div class="blk rows"><div class="row">Minimum na order: 250 gramo</div><div class="row">Mas marami, mas mura kada kilo</div><div class="row" id="rowPay">GCash o Cash on Delivery ang bayad</div><div class="row">May status update mula bayad hanggang delivery</div></div>
 </div></div>
@@ -263,7 +263,7 @@ footer a{color:var(--gc)}
     <div class="review" id="qres" hidden><b>Sagot ng AI assistant</b><p id="qa"></p></div>
   </form>
 </section>
-<footer>Mga tanong? Tumawag o mag-text sa <a href="tel:09090594199">0909 059 4199</a> o bisitahin ang <a href="https://www.facebook.com/KaAEWPH" target="_blank" rel="noopener noreferrer">aming Facebook page</a>.<br>Salamat sa pagsuporta sa lokal na mushroom.</footer>
+<footer>Mga tanong? Tumawag o mag-text sa <a href="tel:09090594199">0909 059 4199</a> o bisitahin ang <a href="https://www.facebook.com/profile.php?id=61594163184052" target="_blank" rel="noopener noreferrer">aming Facebook page</a>.<br>Salamat sa pagsuporta sa lokal na mushroom.</footer>
 </div>
 
 <nav class="bar" aria-label="Mabilis na aksyon">
@@ -331,7 +331,7 @@ footer a{color:var(--gc)}
         <b>Gusto ninyong makatanggap ng update sa Messenger?</b>
         <p>Pindutin ang button, i-send ang mensahe, at ilagay ang Order ID <b id="msgrId"></b>. Makakausap ninyo agad ang shop doon.</p>
         <button type="button" class="again" id="msgrCopy" style="display:block;width:100%;margin-top:10px">📋 Kopyahin ang Order ID</button>
-        <a class="again" id="msgrBtn" href="https://m.me/KaAEWPH" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:10px">💬 Mag-message sa Messenger</a>
+        <a class="again" id="msgrBtn" href="https://m.me/61594163184052" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:10px">💬 Mag-message sa Messenger</a>
       </div>
       <div class="review" id="codDone" hidden>
         <b>Cash on Delivery po ito.</b>
@@ -717,7 +717,7 @@ $('form').addEventListener('submit', async ev => {
     if (!r.ok) { if (r.stock) { STOCK = r.stock; applyStock(); } throw new Error(r.error); }
     cur = { id: r.id, name: d.pangalan, cp: d.cp, email: d.email, address: d.address, kilo: cart.reduce((a, l) => a + lineKilo(l), 0), items: cart.map(l => l.pkg ? ((PK(l.pkg) || {}).name || 'Package') + ' (' + ((PK(l.pkg) || {}).contents || '') + ') x ' + l.qty : (l.name || 'Mushroom') + ' x ' + l.kilo + ' kilo').join(', '), total: r.total }; mailOpened = false; $('review').hidden = true; const isCod = PAY === 'cod'; $('sendBox').hidden = isCod; $('sumPay').style.display = isCod ? 'none' : ''; $('codDone').hidden = !isCod; $('codAmt').textContent = peso(r.total); $('sumTL').textContent = isCod ? 'Babayaran pagdating ng order' : 'Ito ang babayaran ninyo';
     fillSummary(cart.map(l => ({ ...l })), d, r.total); cart = []; renderCart();
-    $('oid').textContent = r.id; $('msgrId').textContent = r.id; $('msgrBtn').href = 'https://m.me/KaAEWPH?ref=' + encodeURIComponent(r.id); $('tid').value = r.id; $('tcp').value = d.cp; $('oGrid').classList.add('show-done');
+    $('oid').textContent = r.id; $('msgrId').textContent = r.id; $('msgrBtn').href = 'https://m.me/61594163184052?ref=' + encodeURIComponent(r.id); $('tid').value = r.id; $('tcp').value = d.cp; $('oGrid').classList.add('show-done');
     $('panel').scrollTop = 0;
     if (r.stock) { STOCK = r.stock; applyStock(); }
   } catch (e) { err.textContent = 'Hindi na-save ang order: ' + e.message; }
