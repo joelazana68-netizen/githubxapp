@@ -103,6 +103,22 @@ footer{padding:24px 16px;text-align:center;color:var(--mute);font-size:.88rem}
 .qrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}.qt{color:var(--o);font-size:1.25rem;font-weight:500;margin-left:auto}
 .acts{display:flex;gap:10px;margin-top:16px}.acts button{flex:1}
 .stk{--c:#1b6b4a;--cb:#eef7f2;background:var(--cb);border:1px solid var(--c);border-left-width:6px;color:#1f2a24;padding:14px 16px;line-height:1.35}
+.wel{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.wel[hidden]{display:none}
+.welbox{background:#fff;border-radius:16px;max-width:380px;width:100%;padding:26px 22px 20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:welin .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes welin{from{transform:translateY(18px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+.welic{width:72px;height:72px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-size:2.2rem;background:#eef7f2}
+.welbox.shut .welic{background:#fdeaea}
+.welbox h2{font-size:1.3rem;font-weight:700;color:var(--g)}.welbox.shut h2{color:var(--err)}
+.welbox p{margin:10px 0 0;color:#444}
+.welchip{display:inline-block;background:linear-gradient(90deg,var(--o),var(--o2));color:#fff;font-weight:700;font-size:.82rem;letter-spacing:.03em;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+.welchip[hidden],.welul[hidden]{display:none}
+.welul{list-style:none;margin:14px 0 0;padding:0;text-align:left;display:grid;gap:9px;font-size:.93rem;color:#333}
+.welul li{display:flex;gap:9px;align-items:flex-start;line-height:1.4}.welul li:before{content:"✓";color:var(--ok);font-weight:700;flex:none}
+.welul b{color:var(--o);font-weight:700}
+.welstk{background:var(--soft);border:1px solid #cfe5d8;color:var(--g);border-radius:8px;padding:8px 10px;font-size:.9rem;margin-top:12px}
+.welstk[hidden]{display:none}
+.welbtns{display:grid;gap:8px;margin-top:18px}.welbtns .go,.welbtns .again{width:100%;text-decoration:none;display:block;text-align:center}
 .closed{background:#fdeaea;border:1px solid #d0021b;border-left-width:6px;color:#1f2a24;padding:14px 16px;line-height:1.35}.closed[hidden]{display:none}.closed b{display:block;font-size:1.3rem;color:#d0021b;margin-bottom:2px}
 .stk.low{--c:#d97706;--cb:#fff7e6}.stk.out{--c:#d0021b;--cb:#fdeaea}
 .stk-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
@@ -156,6 +172,17 @@ footer a{color:var(--gc)}
 </style>
 </head>
 <body>
+<div class="wel" id="wel" hidden role="dialog" aria-modal="true" aria-labelledby="welT">
+  <div class="welbox" id="welBox">
+    <div class="welic" id="welIc" aria-hidden="true">🍄</div>
+    <div class="welchip" id="welC" hidden></div>
+    <h2 id="welT"></h2>
+    <p id="welP"></p>
+    <ul class="welul" id="welU" hidden></ul>
+    <div class="welstk" id="welS" hidden></div>
+    <div class="welbtns"><button type="button" class="go" id="welGo">Sige po</button><a class="again" id="welTrk" href="#track" hidden>Subaybayan ang order</a><button type="button" class="again" id="welLook" hidden>Tumingin muna</button></div>
+  </div>
+</div>
 <div class="chat" id="chat" hidden>
   <h3>AI Assistant</h3>
   <div class="msgs" id="msgs" aria-live="polite"><p>Hello po! Ano po ang tanong ninyo tungkol sa mushroom o sa order?</p></div>
@@ -576,11 +603,54 @@ function applyStock() {
 function loadStock() {
   return fetch(API_URL + '?action=stock').then(r => r.json()).then(r => { if (r && r.stock) { STOCK = r.stock; applyStock(); } }).catch(() => {});
 }
+// ===== Welcome pop-up: bukas o sarado ang shop =====
+function closeWel() { $('wel').hidden = true; document.body.style.overflow = ''; }
+let welShown = false, cfgDone = false, feedDone = false;
+function tryWelcome() { if (cfgDone && feedDone) showWelcome(); }
+function showWelcome() {
+  if (welShown) return; welShown = true;
+  const shut = isClosed(), out = !shut && STOCK.limited && STOCK.soldOut;
+  const key = shut ? 'closed' : out ? 'soldout' : 'open';
+  try { if (sessionStorage.getItem('msh_welcome') === key) return; sessionStorage.setItem('msh_welcome', key); } catch (e) {}   // isang beses lang kada bisita (kada estado)
+  const bad = shut || out;
+  $('welBox').className = 'welbox' + (bad ? ' shut' : '');
+  $('welIc').textContent = shut ? '🔒' : out ? '😔' : '🍄';
+  $('welT').textContent = shut ? 'Sorry po, sarado muna ang shop' : out ? 'Sold out na po ngayong araw' : 'Welcome po! Bukas na ang shop';
+  const ul = $('welU'), chip = $('welC'), s = $('welS'); ul.textContent = '';
+  if (bad) {
+    $('welP').textContent = shut ? 'Hindi pa po kami tumatanggap ng order ngayon. Balik po kayo mamaya, salamat sa pang-unawa! Puwede pa rin kayong mag-subaybay ng order o magtanong.'
+      : 'Naubos na ang harvest ngayong araw. Salamat sa suporta! Mag-order ulit bukas, o i-message si Sir Joel.';
+    chip.hidden = true; ul.hidden = true; s.hidden = true;
+  } else {
+    $('welP').textContent = 'Bagong pitas na mushroom, diretso sa bahay ninyo. Halina at mag-order na!';
+    const top = TIERS.length ? TIERS[TIERS.length - 1] : null;
+    const pkMax = PKGS.reduce((m, p) => Math.max(m, p.kilo * PRICE > 0 ? (1 - p.price / (p.kilo * PRICE)) * 100 : 0), 0);
+    const mx = Math.round(Math.max(top && PRICE > 0 ? top.off / PRICE * 100 : 0, pkMax));
+    chip.hidden = mx < 1; chip.textContent = 'HANGGANG ' + mx + '% OFF';
+    const li = (...parts) => { const x = document.createElement('li'), sp = document.createElement('span'); parts.forEach(t => { if (typeof t === 'string') sp.append(t); else { const b = document.createElement('b'); b.textContent = t.b; sp.append(b); } }); x.appendChild(sp); ul.appendChild(x); };
+    li('Sariwa at bagong pitas na mushroom');
+    if (top && PRICE > 0) li('Mas marami, mas mura: ', { b: '₱' + (PRICE - top.off) + ' kada kilo' }, ' na lang sa ' + kl(top.min) + ' pataas');
+    if (PKGS.length) li('May mga ', { b: 'Package' }, ' na mas tipid pa, may libre pa sa iba');
+    li('250 gramo pa lang, puwede nang umorder');
+    li('GCash ang bayad, may update hanggang sa delivery');
+    li('Si Sir Joel mismo ang sasagot sa tanong ninyo');
+    ul.hidden = false;
+    if (STOCK.limited) { s.textContent = '🍄 Limitado ngayong araw: ' + kl(STOCK.left) + ' na lang ang available. Unahan po!'; s.hidden = false; } else s.hidden = true;
+  }
+  $('welGo').textContent = bad ? 'Sige po' : 'Mag-order na';
+  $('welTrk').hidden = !shut; $('welLook').hidden = bad;
+  $('wel').hidden = false; document.body.style.overflow = 'hidden';
+}
+$('welGo').onclick = () => { const go = !isClosed() && !(STOCK.limited && STOCK.soldOut); closeWel(); if (go) $('buyBar').click(); };
+$('welLook').onclick = closeWel;
+$('welTrk').onclick = closeWel;
+$('wel').addEventListener('click', e => { if (e.target === $('wel')) closeWel(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('wel').hidden) closeWel(); });
 setInterval(loadStock, 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadStock(); });
 
 fetch(API_URL + '?action=config').then(r => r.json()).then(c => {
-  PRICE = c.price; TIERS = c.tiers || []; STEPS = c.statuses; if (PRODS.length) drawShop(GAL); $('gno').textContent = c.gcashNo; $('gnm').textContent = c.gcashName; calc(); STOCK = c.stock || { limited: false }; applyStock();
+  PRICE = c.price; TIERS = c.tiers || []; STEPS = c.statuses; if (PRODS.length) drawShop(GAL); $('gno').textContent = c.gcashNo; $('gnm').textContent = c.gcashName; calc(); STOCK = c.stock || { limited: false }; applyStock(); cfgDone = true; tryWelcome(); setTimeout(showWelcome, 5000);
 }).catch(() => { $('err').textContent = 'Hindi ma-load ang presyo. I-refresh ang page.'; });
 
 const setQ = v => { if (STOCK.limited && v > maxQ() + 1e-9) toast('Hanggang ' + kl(maxQ()) + ' na lang ang natitira ngayong araw.'); qty = Math.min(maxQ(), Math.max(.25, Math.round(v * 4) / 4)); calc(); };
@@ -684,7 +754,7 @@ async function loadFeed() {
     drawShop(GAL); calc(); cart = cart.filter(l => l.pkg ? PK(l.pkg) : (!PRODS.length || PRODS.some(p => p.name === l.name))); renderCart();
     r.reviews.forEach(v => item($('revs'), v.photo, [['★'.repeat(v.stars) + '☆'.repeat(5 - v.stars), 'stars'], [v.text], [v.name]]));
     if (r.count) { $('avg').textContent = 'Average: ' + r.average + ' sa 5, mula sa ' + r.count + ' rating.'; $('stat').textContent = '★ ' + r.average + ' | ' + r.count + ' rating'; }
-  } catch (e) { console.error(e); }
+  } catch (e) { console.error(e); } finally { feedDone = true; tryWelcome(); }
 }
 loadFeed();
 async function shrink(file) {
