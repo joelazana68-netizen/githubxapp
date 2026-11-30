@@ -669,7 +669,7 @@ function tryWelcome() { if (cfgDone && feedDone) showWelcome(); }
 function showWelcome() {
   if (welShown) return; welShown = true;
   const shut = isClosed(), out = !shut && STOCK.limited && STOCK.soldOut;
-  const key = shut ? 'closed' : out ? 'soldout' : 'open';
+  const key = shut ? 'closed' : out ? 'soldout' : 'open' + (STOCK.limited ? ':' + STOCK.left : '');   // kapag nagbago ang stock, lalabas ulit ang pop-up
   try { if (sessionStorage.getItem('msh_welcome') === key) return; sessionStorage.setItem('msh_welcome', key); } catch (e) {}   // isang beses lang kada bisita (kada estado)
   const bad = shut || out;
   $('welBox').className = 'welbox' + (bad ? ' shut' : '');
