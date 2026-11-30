@@ -103,6 +103,7 @@ footer{padding:24px 16px;text-align:center;color:var(--mute);font-size:.88rem}
 .qrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}.qt{color:var(--o);font-size:1.25rem;font-weight:500;margin-left:auto}
 .acts{display:flex;gap:10px;margin-top:16px}.acts button{flex:1}
 .stk{--c:#1b6b4a;--cb:#eef7f2;background:var(--cb);border:1px solid var(--c);border-left-width:6px;color:#1f2a24;padding:14px 16px;line-height:1.35}
+.closed{background:#fdeaea;border:1px solid #d0021b;border-left-width:6px;color:#1f2a24;padding:14px 16px;line-height:1.35}.closed[hidden]{display:none}.closed b{display:block;font-size:1.3rem;color:#d0021b;margin-bottom:2px}
 .stk.low{--c:#d97706;--cb:#fff7e6}.stk.out{--c:#d0021b;--cb:#fdeaea}
 .stk-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
 .stk-live{display:inline-flex;align-items:center;gap:6px}
@@ -172,6 +173,7 @@ footer a{color:var(--gc)}
 </div>
 <div class="thumbs" id="thumbs" hidden></div></div><div class="pr">
 <div class="deal"><b>Sariwang Deal</b><span id="dealtxt">GCash ang bayad</span></div>
+<div class="closed" id="closedBar" hidden><b>🔒 SARADO muna ang shop</b>Hindi pa tumatanggap ng order ngayon. Balik po kami soon! Puwede pa rin kayong mag-subaybay ng order, magtanong o i-message si Sir Joel.</div>
 <div class="stk" id="stk" hidden></div>
 <div class="blk info">
   <div class="pricerow"><div class="price">₱<span class="pv">…</span><small>kada kilo <s id="pold"></s></small><span class="off" id="poff" hidden></span></div><div class="stat" id="stat">Wala pang rating</div></div>
@@ -300,7 +302,7 @@ footer a{color:var(--gc)}
 </div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbw7Fan0HREJ7zlt07xLJd_1Q7brR1UfAYQGfnN6MCLE2GComq7W3A9x5OxeaVeha4m_2w/exec';   // galing sa Apps Script > Deploy > Web app
+const API_URL = 'https://script.google.com/macros/s/AKfycbzm8VPCfxqOVn5SpIyDIS3OzKhgSneOMYfX17q6L5y5f7I2s3PDPGYeTmaTEp9jMMgQqw/exec';   // galing sa Apps Script > Deploy > Web app
 const $ = id => document.getElementById(id);
 let PRICE = 0, STEPS = [], TIERS = [];
 const PAY_EMAIL = 'joelazana68@gmail.com';
@@ -322,6 +324,7 @@ $('sentBtn').onclick = e => { e.preventDefault(); showReview(); };
 document.addEventListener('visibilitychange', () => { if (mailOpened && document.visibilityState === 'visible') showReview(); });
 const peso = n => '₱' + Number(n).toLocaleString('en-PH');
 let STOCK = { limited: false }, PKGS = [], GAL = [], PRODS = [], MAIN = null, sel = 0, qty = 1, drawn = false, cart = [], VID = '', VERT = false;
+const isClosed = () => STOCK.open === false;   // sarado kapag naka-off ang checkbox sa Settings!B3
 const rate = k => PRICE - (TIERS.filter(t => k >= t.min).pop() || { off: 0 }).off;
 const PK = id => PKGS.find(p => p.id === id);
 const isLoose = l => !l.pkg;
@@ -361,10 +364,10 @@ function calc() {
   if (cart.length) { $('bb1').textContent = 'Mag-order (' + cart.length + ' item)'; $('bb2').textContent = 'Kabuuan ' + peso(orderTotal(cart)); }
   else { $('bb1').textContent = 'Mag-order'; $('bb2').textContent = '₱' + r + ' kada kilo'; }
   if (!flashing) $('addc').textContent = cart.length ? 'Add To Cart (' + cart.length + ')' : 'Add To Cart';
-  const so = STOCK.limited && STOCK.soldOut;
+  const cl = isClosed(), so = cl || (STOCK.limited && STOCK.soldOut);
   if (!flashing) $('addc').disabled = so;
   $('buyn').disabled = so; $('buyBar').disabled = so;
-  if (so) { $('bb1').textContent = 'SOLD OUT ngayon'; $('bb2').textContent = 'Mag-order bukas'; }
+  if (so) { $('bb1').textContent = cl ? 'SARADO muna ang shop' : 'SOLD OUT ngayon'; $('bb2').textContent = cl ? 'Balik po kami soon' : 'Mag-order bukas'; }
   $('kq').max = String(maxQ());
 }
 const box = () => document.querySelector('.media');
@@ -424,6 +427,7 @@ let flashing = false;
 function flash() { const b = $('addc'); flashing = true; b.textContent = '✓ Nadagdag!'; b.disabled = true; setTimeout(() => { flashing = false; b.disabled = false; calc(); }, 900); }
 const cartMsg = () => cart.length + ' item sa cart · ' + peso(orderTotal(cart));
 function addCart(silent) {
+  if (isClosed()) { toast('Sarado muna ang shop ngayon.'); return false; }
   let add = qty, clamped = false;
   if (STOCK.limited) {
     const room = roomLeft();
@@ -438,6 +442,7 @@ function addCart(silent) {
   return true;
 }
 function addPkg(id) {
+  if (isClosed()) return toast('Sarado muna ang shop ngayon.');
   const pk0 = PK(id);
   if (STOCK.limited && pk0 && pk0.kilo > roomLeft() + 1e-9) { stockToast(); return false; }
   const l = cart.find(x => x.pkg === id); if (l) l.qty = Math.min(50, l.qty + 1); else cart.push({ pkg: id, qty: 1 });
@@ -457,6 +462,7 @@ function drawPkgs() {
     body.append(h, ct, pr, sg);
     const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Idagdag sa cart'; b.onclick = () => addPkg(p.id);
     if (STOCK.limited && p.kilo > STOCK.left + 1e-9) { b.disabled = true; b.textContent = STOCK.soldOut ? 'Sold out' : 'Kulang ang stock'; }
+    if (isClosed()) { b.disabled = true; b.textContent = 'Sarado muna'; }
     if (sv > 0) { const rb = document.createElement('span'); rb.className = 'rib'; rb.textContent = '-' + Math.round(sv / reg * 100) + '%'; c.append(rb); }
     c.append(im, body, b); bx.appendChild(c);
   });
@@ -541,7 +547,7 @@ function stockDate() {
 }
 function renderStock(e) {
   e.textContent = '';
-  if (!STOCK.limited) { e.hidden = true; return; }
+  if (!STOCK.limited || isClosed()) { e.hidden = true; return; }
   const out = !!STOCK.soldOut, left = STOCK.left, tot = STOCK.harvest || 0;
   const pct = tot > 0 ? Math.max(0, Math.min(100, Math.round(left / tot * 100))) : 0;
   const low = !out && (left <= 2 || pct <= 25);
@@ -561,6 +567,7 @@ function renderStock(e) {
   }
 }
 function applyStock() {
+  $('closedBar').hidden = !isClosed();
   ['stk', 'stk2'].forEach(id => renderStock($(id)));
   if (PKGS.length) drawPkgs();
   else if (STOCK.limited && fitCart()) { renderCart(); toast('Inayos ang cart mo ayon sa natitirang stock.'); }
@@ -584,6 +591,7 @@ $('kq').addEventListener('change', calc);
 
 $('form').addEventListener('submit', async ev => {
   ev.preventDefault(); const err = $('err'); err.textContent = '';
+  if (isClosed()) return err.textContent = 'Sarado muna ang shop ngayon. Subukan ulit mamaya.';
   const d = { pangalan: $('nm').value.trim(), cp: $('cp').value.trim(), address: $('ad').value.trim(), email: $('em').value.trim(), items: cart };
   if (!d.pangalan) return err.textContent = 'Ilagay ang pangalan mo.';
   if (d.cp.replace(/\D/g, '').length < 10) return err.textContent = 'Ilagay ang tamang CP number (hal. 09171234567).';
@@ -714,7 +722,7 @@ const openS = () => { loadStock(); sheet.hidden = false; document.body.style.ove
 const closeS = () => { sheet.hidden = true; document.body.style.overflow = ''; };
 $('buyn').onclick = () => { if (addCart(true) !== false) openS(); };
 $('addc').onclick = () => addCart();
-$('buyBar').onclick = () => { if (!cart.length && addCart(true) === false) return; openS(); };
+$('buyBar').onclick = () => { if (isClosed()) return toast('Sarado muna ang shop ngayon.'); if (!cart.length && addCart(true) === false) return; openS(); };
 $('sx').onclick = closeS;
 sheet.addEventListener('click', e => { if (e.target === sheet) closeS(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeS(); });
