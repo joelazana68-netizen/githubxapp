@@ -119,6 +119,11 @@ footer{padding:24px 16px;text-align:center;color:var(--mute);font-size:.88rem}
 .welstk{background:var(--soft);border:1px solid #cfe5d8;color:var(--g);border-radius:8px;padding:8px 10px;font-size:.9rem;margin-top:12px}
 .welstk[hidden]{display:none}
 .welbtns{display:grid;gap:8px;margin-top:18px}.welbtns .go,.welbtns .again{width:100%;text-decoration:none;display:block;text-align:center}
+.pmo{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:8px;cursor:pointer;font-weight:400;background:#fff}
+.pmo[hidden],#pmBox[hidden],#codInfo[hidden],#codDone[hidden]{display:none}
+.pmo input{width:auto;margin-top:4px}.pmo.on{border-color:var(--o);background:#fff3f0}
+.pmo b{display:block;font-weight:500}.pmo small{display:block;color:var(--mute);font-size:.82rem;line-height:1.35}
+.codi{border:1px solid #f0d9a8;background:#fffaf0;border-radius:6px;padding:12px 14px;margin:10px 0 0;color:#5c4400;font-size:.92rem}.codi b{color:var(--o)}
 .closed{background:#fdeaea;border:1px solid #d0021b;border-left-width:6px;color:#1f2a24;padding:14px 16px;line-height:1.35}.closed[hidden]{display:none}.closed b{display:block;font-size:1.3rem;color:#d0021b;margin-bottom:2px}
 .stk.low{--c:#d97706;--cb:#fff7e6}.stk.out{--c:#d0021b;--cb:#fdeaea}
 .stk-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
@@ -217,10 +222,10 @@ footer a{color:var(--gc)}
     <a class="cbtn" href="tel:09090594199"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span><b>Tawagan o i-text</b><small>0909 059 4199</small></span></a>
     <a class="cbtn fb" href="https://www.facebook.com/KaAEWPH" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.700 4.500-4.700 1.300 0 2.700.2 2.700.2v3h-1.500c-1.500 0-2 .9-2 1.900V12h3.400l-.5 3.500h-2.900v8.400A12 12 0 0 0 24 12z"/></svg><span><b>Facebook Page</b><small>facebook.com/KaAEWPH</small></span></a>
   </div></div>
-<div class="blk rows"><div class="row">Minimum na order: 250 gramo</div><div class="row">Mas marami, mas mura kada kilo</div><div class="row">GCash lang muna ang bayad</div><div class="row">May status update mula bayad hanggang delivery</div></div>
+<div class="blk rows"><div class="row">Minimum na order: 250 gramo</div><div class="row">Mas marami, mas mura kada kilo</div><div class="row" id="rowPay">GCash o Cash on Delivery ang bayad</div><div class="row">May status update mula bayad hanggang delivery</div></div>
 </div></div>
 <div class="blk"><h2 style="margin-bottom:12px">Paano mag-order</h2>
-  <ol class="how"><li>Pindutin ang "Mag-order" at ilagay ang pangalan, CP number, address at kilo.</li><li>Mag-send ng GCash sa nakasulat na number.</li><li>I-screenshot ang payment at ipadala sa Gmail.</li><li>Hintayin ang verification, tapos subaybayan ang order mo.</li></ol>
+  <ol class="how"><li>Pindutin ang "Mag-order" at ilagay ang pangalan, CP number, address at kilo.</li><li id="hw2">Piliin ang paraan ng bayad: GCash o Cash on Delivery (bayad pagdating).</li><li id="hw3">Kung GCash, i-screenshot ang payment at ipadala sa Gmail. Kung COD, hintayin ang tawag o text ni Sir Joel para i-confirm.</li><li>Hintayin ang update, tapos subaybayan ang order mo.</li></ol>
 </div>
 
 <section class="blk" id="track">
@@ -282,14 +287,19 @@ footer a{color:var(--gc)}
       <div class="f"><label for="cp">CP number</label><input id="cp" type="tel" maxlength="20" autocomplete="tel" placeholder="09171234567"></div>
       <div class="f"><label for="em">Email mo (optional)</label><input id="em" type="email" maxlength="120" autocomplete="email" placeholder="juan@gmail.com"><p class="hint">Dito ka namin ma-aabisuhan kapag natanggap na ang bayad. Mas mainam kung ito rin ang Gmail na gagamitin mo sa pagpapadala ng screenshot.</p></div>
       <div class="f"><label for="ad">Address ng delivery</label><textarea id="ad" maxlength="250" autocomplete="street-address" placeholder="Bahay/Unit, Kalye, Barangay, Lungsod"></textarea></div>
+      <div class="f" id="pmBox"><label>Paraan ng bayad</label>
+        <label class="pmo on"><input type="radio" name="pm" value="gcash" checked><span><b>GCash</b><small>Magbayad ngayon, tapos i-screenshot ang receipt</small></span></label>
+        <label class="pmo" id="pmCodL"><input type="radio" name="pm" value="cod"><span><b>Cash on Delivery (COD)</b><small>Bayad pagdating ng order. Tatawagan o i-te-text muna kayo ni Sir Joel para i-confirm.</small></span></label>
+      </div>
       <div class="pay">
-        <label style="margin:0">Magbayad sa GCash</label>
+        <label style="margin:0" id="payLbl">Magbayad sa GCash</label>
         <div class="no" id="gno">…</div><div id="gnm" style="color:var(--mute)"></div>
         <!-- PALITAN ang src sa ibaba ng tunay mong GCash QR (yung nasa lumang index.html mo) -->
-        <img class="qr" alt="GCash QR code ni Joel A. Puwedeng i-scan sa GCash app" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23fff'/%3E%3Cg fill='%230a6cf0'%3E%3Crect x='20' y='20' width='50' height='50'/%3E%3Crect x='130' y='20' width='50' height='50'/%3E%3Crect x='20' y='130' width='50' height='50'/%3E%3Crect x='90' y='90' width='20' height='20'/%3E%3Crect x='130' y='130' width='20' height='20'/%3E%3Crect x='160' y='160' width='20' height='20'/%3E%3C/g%3E%3Ctext x='100' y='110' text-anchor='middle' font-family='Arial' font-size='11' fill='%23757575'%3E%3C/text%3E%3C/svg%3E">
+        <img class="qr" id="gQr" alt="GCash QR code ni Joel A. Puwedeng i-scan sa GCash app" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23fff'/%3E%3Cg fill='%230a6cf0'%3E%3Crect x='20' y='20' width='50' height='50'/%3E%3Crect x='130' y='20' width='50' height='50'/%3E%3Crect x='20' y='130' width='50' height='50'/%3E%3Crect x='90' y='90' width='20' height='20'/%3E%3Crect x='130' y='130' width='20' height='20'/%3E%3Crect x='160' y='160' width='20' height='20'/%3E%3C/g%3E%3Ctext x='100' y='110' text-anchor='middle' font-family='Arial' font-size='11' fill='%23757575'%3E%3C/text%3E%3C/svg%3E">
         <p class="nudge" id="nudge2" hidden></p>
+        <div class="codi" id="codInfo" hidden><b>Cash on Delivery:</b> ihanda ang eksaktong bayad pagdating ng order. Tatawagan o i-te-text muna kayo ni Sir Joel para i-confirm ang order at delivery bago ito ihanda.</div>
         <div class="tot"><span>Kabuuang babayaran</span><b id="tot">₱0</b></div>
-        <p class="hint">Pagkatapos magbayad, i-screenshot ang GCash receipt. Ipapadala mo ito sa Gmail sa susunod na hakbang, pagkatapos i-submit ang order.</p>
+        <p class="hint" id="gHint">Pagkatapos magbayad, i-screenshot ang GCash receipt. Ipapadala mo ito sa Gmail sa susunod na hakbang, pagkatapos i-submit ang order.</p>
       </div>
       <p class="err" id="err" role="alert"></p>
       <div class="stick"><button class="go" id="go" type="submit">I-submit ang order</button></div>
@@ -302,8 +312,8 @@ footer a{color:var(--gc)}
         <div id="sumL"></div>
         <div class="sl"><span>Kabuuang dami</span><b id="sumK"></b></div>
         <div class="sd" id="sumD"></div>
-        <div class="tot"><span>Ito ang babayaran ninyo</span><b id="sumT"></b></div>
-        <div class="pay">
+        <div class="tot"><span id="sumTL">Ito ang babayaran ninyo</span><b id="sumT"></b></div>
+        <div class="pay" id="sumPay">
           <label style="margin:0">Magbayad sa GCash</label>
           <div class="no" id="sumG"></div><div id="sumN" style="color:var(--mute)"></div>
           <img class="qr" id="sumQr" alt="GCash QR code">
@@ -315,6 +325,11 @@ footer a{color:var(--gc)}
         <button class="go" id="mail" type="button">Ipadala ang screenshot sa Gmail</button>
         <p class="hint">Magbubukas ang Gmail na may nakahandang mensahe. I-attach ang screenshot at pindutin ang Send, tapos bumalik dito.</p>
         <p class="hint"><a href="#" id="alt">Hindi nagbukas? Gamitin ang Gmail sa browser</a> &middot; <a href="#" id="sentBtn">Naipadala ko na</a></p>
+      </div>
+      <div class="review" id="codDone" hidden>
+        <b>Cash on Delivery po ito.</b>
+        <p>Ihanda ang eksaktong bayad na <b id="codAmt"></b> pagdating ng order. Tatawagan o i-te-text muna kayo ni Sir Joel para i-confirm ang order at delivery.</p>
+        <p class="hint">Subaybayan ang update sa "Subaybayan ang order" gamit ang Order ID at CP number mo.</p>
       </div>
       <div class="review" id="review" hidden>
         <b>Para sa review na ang payment mo.</b>
@@ -329,9 +344,11 @@ footer a{color:var(--gc)}
 </div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbzm8VPCfxqOVn5SpIyDIS3OzKhgSneOMYfX17q6L5y5f7I2s3PDPGYeTmaTEp9jMMgQqw/exec';   // galing sa Apps Script > Deploy > Web app
+const API_URL = 'https://script.google.com/macros/s/AKfycbyX40S7ADRd4_3WESKVYL0vgQseC23hBZ5XkyttIFPhnq406-pd7BRhVERI3f8bMZkV/exec';   // galing sa Apps Script > Deploy > Web app
 const $ = id => document.getElementById(id);
-let PRICE = 0, STEPS = [], TIERS = [];
+let PRICE = 0, STEPS = [], TIERS = [], PAY = 'gcash';
+const COD_STEPS = ['Naghihintay ng kumpirmasyon', 'Kumpirmado ang order', 'Inihahanda', 'Ipinadala', 'Naihatid'];
+const payWord = () => STOCK.cod === false ? 'GCash ang bayad' : 'GCash o COD ang bayad';
 const PAY_EMAIL = 'joelazana68@gmail.com';
 let cur = null, mailOpened = false;
 const isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
@@ -381,7 +398,7 @@ function calc() {
   if (PRICE > 0) {
     const pc = Math.round((PRICE - r) / PRICE * 100); $('poff').textContent = '-' + pc + '%'; $('poff').hidden = !(pc > 0);
     const mx = Math.max(0, ...TIERS.map(t => t.off / PRICE * 100), ...PKGS.map(p => (1 - p.price / (p.kilo * PRICE)) * 100));
-    $('dealtxt').textContent = mx >= 1 ? 'Hanggang ' + Math.round(mx) + '% OFF · GCash ang bayad' : 'GCash ang bayad';
+    $('dealtxt').textContent = mx >= 1 ? 'Hanggang ' + Math.round(mx) + '% OFF · ' + payWord() : payWord();
   }
   if (document.activeElement !== $('kq')) $('kq').value = qty;
   $('qtot').textContent = peso(Math.round(qty * r));
@@ -532,7 +549,7 @@ function fillSummary(ls, d, total) {
   });
   $('sumK').textContent = kl(ls.reduce((a, l) => a + lineKilo(l), 0));
   const dl = $('sumD'); dl.textContent = '';
-  [['Pangalan', d.pangalan], ['CP number', d.cp], ['Address', d.address]].forEach(([k, v]) => { const x = document.createElement('div'); x.textContent = k + ': ' + v; dl.appendChild(x); });
+  [['Pangalan', d.pangalan], ['CP number', d.cp], ['Address', d.address], ['Bayad', d.payment === 'cod' ? 'Cash on Delivery (bayad pagdating)' : 'GCash']].forEach(([k, v]) => { const x = document.createElement('div'); x.textContent = k + ': ' + v; dl.appendChild(x); });
   $('sumT').textContent = peso(total);
   $('sumG').textContent = $('gno').textContent; $('sumN').textContent = $('gnm').textContent;
   const q = document.querySelector('.pay .qr'); if (q) $('sumQr').src = q.src;
@@ -595,6 +612,7 @@ function renderStock(e) {
 }
 function applyStock() {
   $('closedBar').hidden = !isClosed();
+  applyPay();
   ['stk', 'stk2'].forEach(id => renderStock($(id)));
   if (PKGS.length) drawPkgs();
   else if (STOCK.limited && fitCart()) { renderCart(); toast('Inayos ang cart mo ayon sa natitirang stock.'); }
@@ -603,6 +621,22 @@ function applyStock() {
 function loadStock() {
   return fetch(API_URL + '?action=stock').then(r => r.json()).then(r => { if (r && r.stock) { STOCK = r.stock; applyStock(); } }).catch(() => {});
 }
+// ===== Paraan ng bayad: GCash o Cash on Delivery =====
+function applyPay() {
+  const off = STOCK.cod === false;   // pinatay ni Boss Joel sa Settings!B4
+  if (off && PAY === 'cod') PAY = 'gcash';
+  $('pmBox').hidden = off;
+  document.querySelectorAll('.pmo').forEach(l => { const r = l.querySelector('input'); r.checked = r.value === PAY; l.classList.toggle('on', r.checked); });
+  const cod = PAY === 'cod';
+  ['gno', 'gnm', 'gQr', 'gHint'].forEach(id => $(id).style.display = cod ? 'none' : '');
+  $('codInfo').hidden = !cod;
+  $('payLbl').textContent = cod ? 'Cash on Delivery' : 'Magbayad sa GCash';
+  $('hw2').textContent = off ? 'Mag-send ng GCash sa nakasulat na number.' : 'Piliin ang paraan ng bayad: GCash o Cash on Delivery (bayad pagdating).';
+  $('hw3').textContent = off ? 'I-screenshot ang payment at ipadala sa Gmail.' : 'Kung GCash, i-screenshot ang payment at ipadala sa Gmail. Kung COD, hintayin ang tawag o text ni Sir Joel para i-confirm.';
+  $('rowPay').textContent = off ? 'GCash lang muna ang bayad' : 'GCash o Cash on Delivery ang bayad';
+}
+document.querySelectorAll('input[name=pm]').forEach(r => r.addEventListener('change', () => { PAY = r.value; applyPay(); }));
+
 // ===== Welcome pop-up: bukas o sarado ang shop =====
 function closeWel() { $('wel').hidden = true; document.body.style.overflow = ''; }
 let welShown = false, cfgDone = false, feedDone = false;
@@ -632,7 +666,7 @@ function showWelcome() {
     if (top && PRICE > 0) li('Mas marami, mas mura: ', { b: '₱' + (PRICE - top.off) + ' kada kilo' }, ' na lang sa ' + kl(top.min) + ' pataas');
     if (PKGS.length) li('May mga ', { b: 'Package' }, ' na mas tipid pa, may libre pa sa iba');
     li('250 gramo pa lang, puwede nang umorder');
-    li('GCash ang bayad, may update hanggang sa delivery');
+    li(STOCK.cod === false ? 'GCash ang bayad, may update hanggang sa delivery' : 'GCash o Cash on Delivery, kayo ang pipili. May update hanggang sa delivery');
     li('Si Sir Joel mismo ang sasagot sa tanong ninyo');
     ul.hidden = false;
     if (STOCK.limited) { s.textContent = '🍄 Limitado ngayong araw: ' + kl(STOCK.left) + ' na lang ang available. Unahan po!'; s.hidden = false; } else s.hidden = true;
@@ -662,7 +696,7 @@ $('kq').addEventListener('change', calc);
 $('form').addEventListener('submit', async ev => {
   ev.preventDefault(); const err = $('err'); err.textContent = '';
   if (isClosed()) return err.textContent = 'Sarado muna ang shop ngayon. Subukan ulit mamaya.';
-  const d = { pangalan: $('nm').value.trim(), cp: $('cp').value.trim(), address: $('ad').value.trim(), email: $('em').value.trim(), items: cart };
+  const d = { pangalan: $('nm').value.trim(), cp: $('cp').value.trim(), address: $('ad').value.trim(), email: $('em').value.trim(), items: cart, payment: PAY };
   if (!d.pangalan) return err.textContent = 'Ilagay ang pangalan mo.';
   if (d.cp.replace(/\D/g, '').length < 10) return err.textContent = 'Ilagay ang tamang CP number (hal. 09171234567).';
   if (d.address.length < 10) return err.textContent = 'Ilagay ang kumpletong address.';
@@ -673,7 +707,7 @@ $('form').addEventListener('submit', async ev => {
   try {
     const r = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })).json();
     if (!r.ok) { if (r.stock) { STOCK = r.stock; applyStock(); } throw new Error(r.error); }
-    cur = { id: r.id, name: d.pangalan, cp: d.cp, email: d.email, address: d.address, kilo: cart.reduce((a, l) => a + lineKilo(l), 0), items: cart.map(l => l.pkg ? ((PK(l.pkg) || {}).name || 'Package') + ' (' + ((PK(l.pkg) || {}).contents || '') + ') x ' + l.qty : (l.name || 'Mushroom') + ' x ' + l.kilo + ' kilo').join(', '), total: r.total }; mailOpened = false; $('review').hidden = true; $('sendBox').hidden = false;
+    cur = { id: r.id, name: d.pangalan, cp: d.cp, email: d.email, address: d.address, kilo: cart.reduce((a, l) => a + lineKilo(l), 0), items: cart.map(l => l.pkg ? ((PK(l.pkg) || {}).name || 'Package') + ' (' + ((PK(l.pkg) || {}).contents || '') + ') x ' + l.qty : (l.name || 'Mushroom') + ' x ' + l.kilo + ' kilo').join(', '), total: r.total }; mailOpened = false; $('review').hidden = true; const isCod = PAY === 'cod'; $('sendBox').hidden = isCod; $('sumPay').style.display = isCod ? 'none' : ''; $('codDone').hidden = !isCod; $('codAmt').textContent = peso(r.total); $('sumTL').textContent = isCod ? 'Babayaran pagdating ng order' : 'Ito ang babayaran ninyo';
     fillSummary(cart.map(l => ({ ...l })), d, r.total); cart = []; renderCart();
     $('oid').textContent = r.id; $('tid').value = r.id; $('tcp').value = d.cp; $('oGrid').classList.add('show-done');
     $('panel').scrollTop = 0;
@@ -693,11 +727,12 @@ $('tf').addEventListener('submit', async ev => {
     if (!r.ok) throw new Error(r.error);
     const m = $('tmeta'); m.textContent = '';
     m.append(r.id + ' · ' + r.kilo + ' kilo · ' + peso(r.total));
+    if (r.cod) m.append(document.createElement('br'), 'Bayad: Cash on Delivery (bayad pagdating)');
     if (r.eta) m.append(document.createElement('br'), 'Inaasahang dating: ' + r.eta);
     if (r.note) m.append(document.createElement('br'), 'Paalala: ' + r.note);
     const tl = $('tl'); tl.textContent = '';
     if (r.cancelled) { const li = document.createElement('li'); li.textContent = 'Kinansela ang order na ito.'; li.className = 'on now'; tl.appendChild(li); }
-    else STEPS.forEach((s, i) => { const li = document.createElement('li'); li.textContent = s; if (i <= r.status) li.className = 'on' + (i === r.status ? ' now' : ''); tl.appendChild(li); });
+    else (r.cod ? COD_STEPS : STEPS).forEach((s, i) => { const li = document.createElement('li'); li.textContent = s; if (i <= r.status) li.className = 'on' + (i === r.status ? ' now' : ''); tl.appendChild(li); });
     $('tres').hidden = false;
   } catch (e) { te.textContent = e.message || 'Hindi mahanap ang order.'; }
   finally { $('tgo').disabled = false; }
