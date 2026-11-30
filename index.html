@@ -37,7 +37,7 @@ h1,h2,h3{margin:0;line-height:1.3;font-weight:500}
 .vid{width:100%;aspect-ratio:16/9;background:#000}.vid iframe{width:100%;height:100%;border:0;display:block}
 .vid.vert{aspect-ratio:9/16;width:min(100%,calc(72vh * 9 / 16))}
 .media:has(.vid:not([hidden])){padding:0;background:#000}
-.deal{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,var(--o),var(--o2));color:#fff;padding:9px 16px;font-size:.9rem}.deal b{font-size:1.05rem}
+.deal{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;align-items:center;background:linear-gradient(90deg,var(--o),var(--o2));color:#fff;padding:9px 16px;font-size:.9rem}.deal b{font-size:1.05rem}.deal span{text-align:right}
 .blk{background:#fff;margin-top:8px;padding:16px}
 .info{margin-top:0}
 .pricerow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -105,7 +105,7 @@ footer{padding:24px 16px;text-align:center;color:var(--mute);font-size:.88rem}
 .panel{width:100%;max-width:600px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:14px 14px 0 0;padding:16px 16px 0}
 .ph{display:flex;gap:14px;align-items:flex-end;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px;position:relative}
 .ph svg{width:86px;height:86px;border-radius:8px;background:#efe3cc;flex:none}
-.ph .pp{color:var(--o);font-size:1.5rem;font-weight:500}.ph small{color:var(--mute);display:block;font-size:.85rem;font-weight:400}
+.ph .cvs{font-weight:700;color:var(--g);margin-top:3px}.ph .cvs.low{color:#d97706}.ph .cvs.out{color:#d0021b}.ph .cvs[hidden]{display:none}.ph .pp{color:var(--o);font-size:1.5rem;font-weight:500}.ph small{color:var(--mute);display:block;font-size:.85rem;font-weight:400}
 #sx{position:absolute;right:0;top:0;border:0;background:none;font-size:1.8rem;line-height:1;color:var(--mute);cursor:pointer}
 .stick{position:sticky;bottom:0;background:#fff;padding:12px 0 14px}
 .pd{display:block}
@@ -297,7 +297,7 @@ footer a{color:var(--gc)}
 <g><path d="M45 148c0-12 3-24 5-38h18c-1 14 0 26 2 38z" fill="#f1e7d2" transform="translate(-4 24)"/><path d="M14 140C14 112 34 96 58 96s44 16 44 44c-22 8-66 8-88 0z" fill="#cdb48a"/><path d="M24 142c22 6 56 6 68 0" stroke="#b79d70" stroke-width="2" fill="none"/><circle cx="46" cy="112" r="5" fill="#efe3cc" opacity=".7"/></g>
 <g><path d="M168 136c0 14-1 24-2 36h24c-1-12-2-22-2-36z" fill="#f1e7d2"/><path d="M138 130C138 104 156 90 178 90s42 14 42 40c-20 8-62 8-82 0z" fill="#d6bf96"/><path d="M148 132c20 6 52 6 62 0" stroke="#bda57a" stroke-width="2" fill="none"/><circle cx="170" cy="105" r="5" fill="#efe3cc" opacity=".7"/></g>
 <g><path d="M104 108C104 134 100 156 98 172h44c-2-16-6-38-6-64z" fill="#f7f0e1"/><path d="M50 100C50 55 82 28 120 28s70 27 70 72c-40 12-100 12-140 0z" fill="#dcc7a0"/><path d="M62 103c38 12 78 12 116 0" stroke="#c2a97b" stroke-width="2.5" fill="none"/><circle cx="96" cy="56" r="8" fill="#efe3cc" opacity=".75"/><circle cx="140" cy="48" r="6" fill="#efe3cc" opacity=".75"/><circle cx="162" cy="74" r="7" fill="#efe3cc" opacity=".75"/></g>
-</svg><div><div class="pp">₱<span id="cv">…</span><small>kada kilo, minimum 250 gramo</small></div></div><button type="button" id="sx" aria-label="Isara">×</button></div>
+</svg><div><div class="pp">₱<span id="cv">…</span><small>kada kilo, minimum 250 gramo</small></div><small class="cvs" id="cvs" hidden></small></div><button type="button" id="sx" aria-label="Isara">×</button></div>
   <div id="oGrid">
     <form id="form" novalidate>
       <div class="stk" id="stk2" hidden></div>
@@ -423,12 +423,14 @@ function calc() {
   if (PRICE > 0) {
     const pc = Math.round((PRICE - r) / PRICE * 100); $('poff').textContent = '-' + pc + '%'; $('poff').hidden = !(pc > 0);
     const mx = Math.max(0, ...TIERS.map(t => t.off / PRICE * 100), ...PKGS.map(p => (1 - p.price / (p.kilo * PRICE)) * 100));
-    $('dealtxt').textContent = mx >= 1 ? 'Hanggang ' + Math.round(mx) + '% OFF · ' + payWord() : payWord();
+    const dl = mx >= 1 ? 'Hanggang ' + Math.round(mx) + '% OFF · ' + payWord() : payWord(), ss = stockShort(); $('dealtxt').textContent = (ss ? ss + ' · ' : '') + dl;
   }
   if (document.activeElement !== $('kq')) $('kq').value = qty;
   $('qtot').textContent = peso(Math.round(qty * r));
   $('tot').textContent = peso(orderTotal(cart));
   $('cv').textContent = rate(ck || qty);
+  { const cs = $('cvs'), st = stockShort(), lowS = STOCK.limited && !STOCK.soldOut && (STOCK.left <= 2 || (STOCK.harvest > 0 && STOCK.left / STOCK.harvest <= .25));
+    cs.textContent = st; cs.hidden = !st; cs.className = 'cvs' + (STOCK.limited && STOCK.soldOut ? ' out' : lowS ? ' low' : ''); }
   nudge($('nudge'), qty); nudge($('nudge2'), ck);
   if (cart.length) { $('bb1').textContent = 'Mag-order (' + cart.length + ' item)'; $('bb2').textContent = 'Kabuuan ' + peso(orderTotal(cart)); }
   else { $('bb1').textContent = 'Mag-order'; $('bb2').textContent = '₱' + r + ' kada kilo'; }
@@ -584,6 +586,12 @@ function fillSummary(ls, d, total) {
 function cartKilo(ls) { return ls.reduce((a, l) => a + lineKilo(l), 0); }
 function roomLeft() { return STOCK.limited ? Math.floor((STOCK.left - cartKilo(cart)) * 4 + 1e-9) / 4 : Infinity; }
 function maxQ() { return STOCK.limited ? Math.max(.25, Math.min(500, roomLeft())) : 500; }
+function stockShort() {   // maikling linya ng stock para sa banner at sa order window
+  if (isClosed()) return '';
+  if (!STOCK.limited) return '🍄 May stock ngayon';
+  if (STOCK.soldOut) return '😔 SOLD OUT na ngayong araw';
+  return '🍄 ' + kl(STOCK.left) + ' Oyster Mushroom ang available';
+}
 function stockText() {
   if (!STOCK.limited) return '';
   if (STOCK.soldOut) return '😔 SOLD OUT na ang harvest ngayong araw. Salamat sa suporta! Mag-order ulit bukas, o i-message si Sir Joel.';
@@ -699,7 +707,10 @@ function showWelcome() {
       s.textContent = ''; s.className = 'welstk' + (low ? ' low' : '');
       s.append(mkS('', '🍄 Available na Oyster Mushroom ngayong araw:'), mkS('wn', kl(STOCK.left)), mkS('ws', 'Mula sa ' + kl(STOCK.harvest) + ' na bagong harvest' + (low ? ' · Konti na lang, unahan po!' : '. Unahan po, kapag naubos ay sold out na.')));
       s.hidden = false;
-    } else s.hidden = true;
+    } else {
+      const mkS = (c, t) => { const x = document.createElement('span'); x.className = c; x.textContent = t; return x; };
+      s.textContent = ''; s.className = 'welstk'; s.append(mkS('', '🍄 Oyster Mushroom ngayong araw:'), mkS('wn', 'May stock'), mkS('ws', 'Unahan po sa order. Kapag naubos, sold out na.')); s.hidden = false;
+    }
   }
   $('welGo').textContent = bad ? 'Sige po' : 'Mag-order na';
   $('welTrk').hidden = !shut; $('welLook').hidden = bad;
