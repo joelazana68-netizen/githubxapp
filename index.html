@@ -124,6 +124,7 @@ footer{padding:24px 16px;text-align:center;color:var(--mute);font-size:.88rem}
 .pmo input{width:auto;margin-top:4px}.pmo.on{border-color:var(--o);background:#fff3f0}
 .pmo b{display:block;font-weight:500}.pmo small{display:block;color:var(--mute);font-size:.82rem;line-height:1.35}
 .codi{border:1px solid #f0d9a8;background:#fffaf0;border-radius:6px;padding:12px 14px;margin:10px 0 0;color:#5c4400;font-size:.92rem}.codi b{color:var(--o)}
+.qr.noqr{display:none!important}
 .closed{background:#fdeaea;border:1px solid #d0021b;border-left-width:6px;color:#1f2a24;padding:14px 16px;line-height:1.35}.closed[hidden]{display:none}.closed b{display:block;font-size:1.3rem;color:#d0021b;margin-bottom:2px}
 .stk.low{--c:#d97706;--cb:#fff7e6}.stk.out{--c:#d0021b;--cb:#fdeaea}
 .stk-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
@@ -296,7 +297,7 @@ footer a{color:var(--gc)}
         <label style="margin:0" id="payLbl">Magbayad sa GCash</label>
         <div class="no" id="gno">…</div><div id="gnm" style="color:var(--mute)"></div>
         <!-- PALITAN ang src sa ibaba ng tunay mong GCash QR (yung nasa lumang index.html mo) -->
-        <img class="qr" id="gQr" alt="GCash QR code ni Joel A. Puwedeng i-scan sa GCash app" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23fff'/%3E%3Cg fill='%230a6cf0'%3E%3Crect x='20' y='20' width='50' height='50'/%3E%3Crect x='130' y='20' width='50' height='50'/%3E%3Crect x='20' y='130' width='50' height='50'/%3E%3Crect x='90' y='90' width='20' height='20'/%3E%3Crect x='130' y='130' width='20' height='20'/%3E%3Crect x='160' y='160' width='20' height='20'/%3E%3C/g%3E%3Ctext x='100' y='110' text-anchor='middle' font-family='Arial' font-size='11' fill='%23757575'%3E%3C/text%3E%3C/svg%3E">
+        <img class="qr noqr" id="gQr" alt="GCash QR code ni Joel A. Puwedeng i-scan sa GCash app">
         <p class="nudge" id="nudge2" hidden></p>
         <div class="codi" id="codInfo" hidden><b>Cash on Delivery:</b> ihanda ang eksaktong bayad pagdating ng order. Tatawagan o i-te-text muna kayo ni Sir Joel para i-confirm ang order at delivery bago ito ihanda.</div>
         <div class="tot"><span>Kabuuang babayaran</span><b id="tot">₱0</b></div>
@@ -317,7 +318,7 @@ footer a{color:var(--gc)}
         <div class="pay" id="sumPay">
           <label style="margin:0">Magbayad sa GCash</label>
           <div class="no" id="sumG"></div><div id="sumN" style="color:var(--mute)"></div>
-          <img class="qr" id="sumQr" alt="GCash QR code">
+          <img class="qr noqr" id="sumQr" alt="GCash QR code">
           <p class="hint">Ipadala ang eksaktong halaga sa itaas, tapos i-screenshot ang receipt.</p>
         </div>
       </div>
@@ -351,7 +352,7 @@ footer a{color:var(--gc)}
 </div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbwvdahj0IgUOQzf-upm5OBdMR3Rc-Zlh0mKlDXQmlevB395jiWh6fBLqwAANrLv6wcX5g/exec';   // galing sa Apps Script > Deploy > Web app
+const API_URL = 'https://script.google.com/macros/s/AKfycbyh13VcLJ_tQHowBmcCgoi2alawC63pAt4TBC78a_pa0v5jZtUr6jzpvbf72Zl19EX0ug/exec';   // galing sa Apps Script > Deploy > Web app
 const $ = id => document.getElementById(id);
 let PRICE = 0, STEPS = [], TIERS = [], PAY = 'gcash';
 const COD_STEPS = ['Naghihintay ng kumpirmasyon', 'Kumpirmado ang order', 'Inihahanda', 'Ipinadala', 'Naihatid'];
@@ -802,6 +803,7 @@ async function loadFeed() {
     const r = await (await fetch(API_URL + '?action=feed')).json();
     if (!r.ok || !r.gallery) return;
     if (r.video && /^[\w-]{11}$/.test(r.video)) { VID = r.video; VERT = !!r.vertical; playVid(); }
+    ['gQr', 'sumQr'].forEach(id => { const q = $(id); if (r.qr) { q.src = img(r.qr); q.classList.remove('noqr'); } else { q.removeAttribute('src'); q.classList.add('noqr'); } });   // GCash QR galing sa Settings!B5
     $('gal').textContent = ''; $('revs').textContent = '';
     r.gallery.forEach(g => item($('gal'), g.url, [[g.caption]]));
     $('galSec').hidden = !r.gallery.length;
