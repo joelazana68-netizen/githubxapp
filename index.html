@@ -203,7 +203,7 @@ footer a{color:var(--gc)}
     <p id="welP"></p>
     <div class="welstk" id="welS" hidden></div>
     <ul class="welul" id="welU" hidden></ul>
-    <div class="welbtns"><button type="button" class="go" id="welGo">Sige po</button><a class="again" id="welTrk" href="#track" hidden>Subaybayan ang order</a><button type="button" class="again" id="welLook" hidden>Tumingin muna</button></div>
+    <div class="welbtns"><button type="button" class="go" id="welGo">Sige po</button></div>
   </div>
 </div>
 <div class="chat" id="chat" hidden>
@@ -713,11 +713,9 @@ function showWelcome() {
     }
   }
   $('welGo').textContent = bad ? 'Sige po' : 'Mag-order na';
-  $('welTrk').hidden = !shut; $('welLook').hidden = bad;
   $('wel').hidden = false; document.body.style.overflow = 'hidden';
 }
 $('welGo').onclick = () => { const go = !isClosed() && !(STOCK.limited && STOCK.soldOut); closeWel(); if (go) $('buyBar').click(); };
-$('welLook').onclick = closeWel;
 // Ang kinokopya ng customer ay kapareho ng ipinapakita sa Dashboard card: Order ID, pangalan, CP, address, items, kilo, total, bayad
 function msgrText() {
   if (!cur) return $('msgrId').textContent;
@@ -731,7 +729,6 @@ $('msgrCopy').onclick = async () => {
     catch (e2) { toast('Hindi nakopya. Isulat ang Order ID: ' + $('msgrId').textContent); }
   }
 };
-$('welTrk').onclick = closeWel;
 $('wel').addEventListener('click', e => { if (e.target === $('wel')) closeWel(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('wel').hidden) closeWel(); });
 setInterval(loadStock, 60000);
